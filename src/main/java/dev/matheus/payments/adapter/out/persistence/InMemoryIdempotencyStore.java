@@ -16,6 +16,7 @@ public class InMemoryIdempotencyStore implements IdempotencyPort {
     @Override
     public Result saveIfAbsent(String key, String requestHash, Supplier<Payment> creator) {
         boolean[] created = {false};
+        
         Record record = store.computeIfAbsent(key, k -> {
             created[0] = true;
             return new Record(requestHash, creator.get());
