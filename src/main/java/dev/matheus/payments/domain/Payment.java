@@ -1,9 +1,8 @@
-﻿package dev.matheus.payments;
+package dev.matheus.payments.domain;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** Recurso criado. Imutável (record) — sem setters, sem estado escondido. */
 public record Payment(
         String id,
         BigDecimal amount,
@@ -11,6 +10,4 @@ public record Payment(
         String to,
         String status,
         Instant createdAt
-) {
-}
-
+) {}

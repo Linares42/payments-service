@@ -1,5 +1,7 @@
-﻿package dev.matheus.payments;
+package dev.matheus.payments.adapter.in.web;
 
+import dev.matheus.payments.domain.exception.IdempotencyConflictException;
+import dev.matheus.payments.domain.exception.PaymentNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -8,11 +10,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
 
-/**
- * Tradutor central de exceção → ApiError + status HTTP.
- * Mantém os controllers limpos: a regra de negócio lança exceção,
- * a tradução para o contrato HTTP mora aqui.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -22,7 +19,7 @@ public class GlobalExceptionHandler {
                 .map(f -> new ApiError.FieldError(f.getField(), f.getDefaultMessage()))
                 .toList();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiError.of("validation_error", "Payload inválido", false, fields));
+                .body(ApiError.of("validation_error", "Invalid payload", false, fields));
     }
 
     @ExceptionHandler(IdempotencyConflictException.class)
@@ -39,9 +36,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex) {
-        // 5xx = transitório do ponto de vista do cliente → retryable=true
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiError.of("internal_error", "Erro inesperado", true));
+                .body(ApiError.of("internal_error", "Unexpected error", true));
     }
 }
-

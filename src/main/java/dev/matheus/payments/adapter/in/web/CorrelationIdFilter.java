@@ -1,4 +1,4 @@
-﻿package dev.matheus.payments;
+package dev.matheus.payments.adapter.in.web;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -12,11 +12,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.UUID;
 
-/**
- * Correlation-id por request. Lê X-Correlation-Id do cliente (propagation entre
- * serviços) ou gera um. Coloca no MDC (vai pro log) e devolve no response header.
- * É a base de observabilidade: um id que liga request → log → investigação.
- */
 @Component
 @Order(1)
 public class CorrelationIdFilter extends OncePerRequestFilter {
@@ -39,4 +34,3 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         }
     }
 }
-

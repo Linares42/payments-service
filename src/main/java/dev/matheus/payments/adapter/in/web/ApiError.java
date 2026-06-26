@@ -1,15 +1,7 @@
-﻿package dev.matheus.payments;
+package dev.matheus.payments.adapter.in.web;
 
 import java.util.List;
 
-/**
- * Modelo de erro ÚNICO da API. Todo erro sai assim.
- *  - code:      string estável p/ o cliente programar contra (não a message)
- *  - message:   legível p/ humano
- *  - traceId:   correlation-id → liga erro ao log
- *  - retryable: o cliente pode tentar de novo? (5xx transitório=true, 4xx contrato=false)
- *  - fields:    detalhes de validação (opcional)
- */
 public record ApiError(
         String code,
         String message,
@@ -27,4 +19,3 @@ public record ApiError(
         return new ApiError(code, message, MDCKeys.traceId(), retryable, fields);
     }
 }
-

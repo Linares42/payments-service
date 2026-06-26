@@ -1,8 +1,7 @@
-﻿package dev.matheus.payments;
+package dev.matheus.payments.domain.exception;
 
 public class PaymentNotFoundException extends RuntimeException {
     public PaymentNotFoundException(String id) {
-        super("Pagamento não encontrado: " + id);
+        super("Payment not found: " + id);
     }
 }
-

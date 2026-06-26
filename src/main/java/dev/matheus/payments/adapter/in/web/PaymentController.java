@@ -1,5 +1,9 @@
-﻿package dev.matheus.payments;
+package dev.matheus.payments.adapter.in.web;
 
+import dev.matheus.payments.application.port.in.FindPaymentUseCase;
+import dev.matheus.payments.application.port.in.ProcessPaymentCommand;
+import dev.matheus.payments.application.port.in.ProcessPaymentUseCase;
+import dev.matheus.payments.domain.Payment;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,10 +19,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/payments")
 public class PaymentController {
 
-    private final PaymentService service;
+    private final ProcessPaymentUseCase processPayment;
+    private final FindPaymentUseCase findPayment;
 
-    public PaymentController(PaymentService service) {
-        this.service = service;
+    public PaymentController(ProcessPaymentUseCase processPayment, FindPaymentUseCase findPayment) {
+        this.processPayment = processPayment;
+        this.findPayment = findPayment;
     }
 
     @PostMapping
@@ -26,16 +32,15 @@ public class PaymentController {
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody PaymentRequest request) {
 
-        PaymentService.CreateResult result = service.create(idempotencyKey, request);
+        var command = new ProcessPaymentCommand(request.amount(), request.currency(), request.to());
+        var result = processPayment.process(idempotencyKey, command);
 
-        // 201 quando criamos agora; 200 quando é replay idempotente.
         HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(result.payment());
     }
 
     @GetMapping("/{id}")
     public Payment get(@PathVariable String id) {
-        return service.find(id);
+        return findPayment.findById(id);
     }
 }
-
